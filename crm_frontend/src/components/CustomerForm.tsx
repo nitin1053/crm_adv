@@ -10,6 +10,7 @@ type CustomerFormData = {
   email: string;
   phone?: string;
   company?: string;
+  leadSource?: string;
   notes?: string;
 };
 
@@ -33,6 +34,7 @@ const CustomerForm: React.FC<CustomerFormProps> = ({ customer, onClose }) => {
       email: customer.email,
       phone: customer.phone || '',
       company: customer.company || '',
+      leadSource: customer.leadSource || '',
       notes: customer.notes || '',
     } : undefined,
   });
@@ -62,6 +64,7 @@ const CustomerForm: React.FC<CustomerFormProps> = ({ customer, onClose }) => {
         email: data.email.trim(),
         phone: data.phone?.trim() || undefined,
         company: data.company?.trim() || undefined,
+        leadSource: data.leadSource?.trim() || undefined,
         notes: data.notes?.trim() || undefined,
       };
 
@@ -172,6 +175,17 @@ const CustomerForm: React.FC<CustomerFormProps> = ({ customer, onClose }) => {
                 placeholder="Enter company name"
               />
             </div>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Lead source</label>
+            <input
+              type="text"
+              className="form-input"
+              maxLength={120}
+              {...register('leadSource')}
+              placeholder="Referral, website, open house…"
+            />
           </div>
 
           <div className="form-group">

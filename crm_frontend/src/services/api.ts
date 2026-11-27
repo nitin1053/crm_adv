@@ -1,5 +1,15 @@
 import axios, { AxiosResponse, AxiosError } from 'axios';
-import { LoginRequest, SignupRequest, JwtResponse, CustomerRequest, CustomerResponse, PaginatedResponse } from '../types';
+import {
+  LoginRequest,
+  SignupRequest,
+  JwtResponse,
+  CustomerRequest,
+  CustomerResponse,
+  PaginatedResponse,
+  LeadPipelineStats,
+  LeadPipelineUpdateRequest,
+  LeadPriority,
+} from '../types';
 import { config } from '../config/environment';
 import { ErrorHandler } from '../utils/errorHandler';
 
@@ -94,7 +104,14 @@ export const authService = {
 
   getCurrentUser: (): any => {
     const user = localStorage.getItem('user');
-    return user ? JSON.parse(user) : null;
+    if (!user) return null;
+
+    try {
+      return JSON.parse(user);
+    } catch {
+      localStorage.removeItem('user');
+      return null;
+    }
   },
 
   isAuthenticated: (): boolean => {
@@ -103,7 +120,7 @@ export const authService = {
 
   hasRole: (role: string): boolean => {
     const user = authService.getCurrentUser();
-    return user?.roles?.includes(role) || false;
+    return Array.isArray(user?.roles) && user.roles.indexOf(role) >= 0;
   },
 };
 
@@ -135,6 +152,31 @@ export const customerService = {
 
   deleteCustomer: async (id: number): Promise<void> => {
     await api.delete(`/customers/${id}`);
+  },
+
+  getLeadPipeline: async (
+    search = '',
+    priority?: LeadPriority,
+    page = 0,
+    size = 100
+  ): Promise<PaginatedResponse<CustomerResponse>> => {
+    const response = await api.get('/pipeline', {
+      params: { search: search || undefined, priority, page, size },
+    });
+    return response.data;
+  },
+
+  getLeadPipelineStats: async (): Promise<LeadPipelineStats> => {
+    const response = await api.get('/pipeline/stats');
+    return response.data;
+  },
+
+  updateLeadPipeline: async (
+    customerId: number,
+    update: LeadPipelineUpdateRequest
+  ): Promise<CustomerResponse> => {
+    const response = await api.patch(`/pipeline/${customerId}`, update);
+    return response.data;
   },
 };
 

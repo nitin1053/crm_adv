@@ -1,7 +1,7 @@
 import React from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { LogOut, Users, User, Home } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { BarChart3, LogOut, Users, User, Home } from 'lucide-react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import StatsSection from './StatsSection';
 
 const Navbar: React.FC = () => {
@@ -31,20 +31,27 @@ const Navbar: React.FC = () => {
           <div className="navbar-nav">
             {user && (
               <>
-                <Link to="/dashboard">
+                <NavLink to="/dashboard" className={({ isActive }) => isActive ? 'navbar-link active' : 'navbar-link'}>
                   <Users size={20} />
                   Dashboard
-                </Link>
+                </NavLink>
                 
-                <Link to="/customers">
+                <NavLink to="/customers" className={({ isActive }) => isActive ? 'navbar-link active' : 'navbar-link'}>
                   <User size={20} />
                   Customers
-                </Link>
+                </NavLink>
                 
-                <Link to="/properties">
+                <NavLink to="/properties" className={({ isActive }) => isActive ? 'navbar-link active' : 'navbar-link'}>
                   <Home size={20} />
                   Properties
-                </Link>
+                </NavLink>
+
+                {(hasRole('ROLE_MANAGER') || hasRole('ROLE_ADMIN')) && (
+                  <NavLink to="/pipeline" className={({ isActive }) => isActive ? 'navbar-link active' : 'navbar-link'}>
+                    <BarChart3 size={20} />
+                    Pipeline
+                  </NavLink>
+                )}
                 
                 <div className="d-flex align-items-center gap-2">
                   <span>Welcome, {user.username}</span>

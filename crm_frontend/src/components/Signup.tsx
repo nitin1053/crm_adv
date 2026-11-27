@@ -17,10 +17,6 @@ const schema = yup.object({
     .min(6, 'Password must be at least 6 characters')
     .max(120, 'Password must be at most 120 characters')
     .required('Password is required'),
-  role: yup
-    .string()
-    .oneOf(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_CUSTOMER'], 'Invalid role')
-    .required('Role is required'),
 });
 
 const Signup: React.FC = () => {
@@ -96,19 +92,6 @@ const Signup: React.FC = () => {
             />
             {errors.password && (
               <div className="form-error">{errors.password.message}</div>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label className="form-label">Role</label>
-            <select className="form-input" {...register('role')}>
-              <option value="">Select a role</option>
-              <option value="ROLE_CUSTOMER">Customer</option>
-              <option value="ROLE_MANAGER">Manager</option>
-              <option value="ROLE_ADMIN">Admin</option>
-            </select>
-            {errors.role && (
-              <div className="form-error">{errors.role.message}</div>
             )}
           </div>
 

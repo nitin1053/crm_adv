@@ -9,6 +9,7 @@ interface AuthContextType {
   login: (token: string, user: User) => void;
   logout: () => void;
   hasRole: (role: string) => boolean;
+  hasAnyRole: (roles: string[]) => boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -29,11 +30,31 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const normalizeUser = (value: unknown): User | null => {
+    if (!value || typeof value !== 'object') return null;
+
+    const candidate = value as Partial<User>;
+    if (typeof candidate.id !== 'number' || typeof candidate.username !== 'string') {
+      return null;
+    }
+
+    return {
+      id: candidate.id,
+      username: candidate.username,
+      roles: Array.isArray(candidate.roles)
+        ? candidate.roles.filter((role): role is string => typeof role === 'string')
+        : [],
+    };
+  };
+
   useEffect(() => {
     const initializeAuth = () => {
-      const savedUser = authService.getCurrentUser();
-      if (savedUser && authService.isAuthenticated()) {
+      const savedUser = normalizeUser(authService.getCurrentUser());
+      if (savedUser && authService.isAuthenticated() && savedUser.roles.length > 0) {
         setUser(savedUser);
+      } else if (authService.isAuthenticated()) {
+        // Remove stale or incomplete browser auth state instead of crashing the app.
+        authService.logout();
       }
       setIsLoading(false);
     };
@@ -53,7 +74,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   const hasRole = (role: string): boolean => {
-    return user?.roles?.includes(role) || false;
+    return !!user && Array.isArray(user.roles) && user.roles.indexOf(role) >= 0;
+  };
+
+  const hasAnyRole = (roles: string[]): boolean => {
+    return roles.some((role) => hasRole(role));
   };
 
   const value: AuthContextType = {
@@ -63,6 +88,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     login,
     logout,
     hasRole,
+    hasAnyRole,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -22,6 +22,7 @@ public class PropertyViewing {
     private Customer customer;
 
     @NotNull
+    @Column(nullable = false)
     private LocalDateTime scheduledAt;
 
     private LocalDateTime completedAt;
@@ -33,6 +34,7 @@ public class PropertyViewing {
     private Integer rating; // 1-5 stars
     
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private ViewingStatus status;
 
     private LocalDateTime createdAt;

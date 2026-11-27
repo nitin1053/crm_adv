@@ -83,24 +83,24 @@ const PropertyDashboard: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="property-dashboard">
       {/* Header Section */}
-      <div className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-6">
-            <div className="flex items-center space-x-3">
-              <div className="p-2 bg-blue-600 rounded-lg">
-                <Building2 className="text-white h-6 w-6" />
+      <div className="property-dashboard-header">
+        <div className="property-dashboard-header-inner">
+          <div className="property-dashboard-header-row">
+            <div className="property-dashboard-brand">
+              <div className="property-dashboard-brand-icon">
+                <Building2 />
               </div>
               <div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Property Hub</h1>
-                <p className="text-gray-600 text-sm sm:text-base">Manage your real estate portfolio</p>
+                <h1>Property Hub</h1>
+                <p>Manage your real estate portfolio</p>
               </div>
             </div>
             { (hasRole('ROLE_MANAGER') || hasRole('ROLE_ADMIN')) && (
               <button
                 onClick={() => navigate('/properties/new')}
-                className="mt-4 sm:mt-0 inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
+                className="property-dashboard-add-button"
               >
                 <Plus className="h-5 w-5 mr-2" />
                 Add Property
@@ -110,7 +110,7 @@ const PropertyDashboard: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <div className="property-dashboard-content">
         {/* Error Banner */}
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded flex items-center justify-between">
@@ -121,106 +121,98 @@ const PropertyDashboard: React.FC = () => {
 
         {/* Stats Overview */}
         {stats && (
-          <div className="gap-6" style={{ display: 'flex', overflowX: 'auto', paddingBottom: '8px' }}>
-            <div className="bg-white rounded-lg shadow-sm border p-6 hover:shadow-md transition-shadow" style={{ minWidth: 260, flex: '0 0 auto' }}>
-              <div className="flex items-center">
-                <div className="p-3 bg-green-100 rounded-lg">
-                  <Home className="h-6 w-6 text-green-600" />
+          <div className="property-stat-grid">
+            <div className="property-stat-card">
+              <div className="property-stat-icon property-stat-icon-sale">
+                  <Home />
                 </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">For Sale</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.totalForSale}</p>
+                <div className="property-stat-copy">
+                  <p>For Sale</p>
+                  <strong>{stats.totalForSale}</strong>
                 </div>
-              </div>
             </div>
 
-            <div className="bg-white rounded-lg shadow-sm border p-6 hover:shadow-md transition-shadow" style={{ minWidth: 260, flex: '0 0 auto' }}>
-              <div className="flex items-center">
-                <div className="p-3 bg-blue-100 rounded-lg">
-                  <Users className="h-6 w-6 text-blue-600" />
+            <div className="property-stat-card">
+              <div className="property-stat-icon property-stat-icon-rent">
+                  <Users />
                 </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">For Rent</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.totalForRent}</p>
+                <div className="property-stat-copy">
+                  <p>For Rent</p>
+                  <strong>{stats.totalForRent}</strong>
                 </div>
-              </div>
             </div>
 
-            <div className="bg-white rounded-lg shadow-sm border p-6 hover:shadow-md transition-shadow" style={{ minWidth: 260, flex: '0 0 auto' }}>
-              <div className="flex items-center">
-                <div className="p-3 bg-purple-100 rounded-lg">
-                  <Star className="h-6 w-6 text-purple-600" />
+            <div className="property-stat-card">
+              <div className="property-stat-icon property-stat-icon-sold">
+                  <Star />
                 </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">Sold</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.totalSold}</p>
+                <div className="property-stat-copy">
+                  <p>Sold</p>
+                  <strong>{stats.totalSold}</strong>
                 </div>
-              </div>
             </div>
 
-            <div className="bg-white rounded-lg shadow-sm border p-6 hover:shadow-md transition-shadow" style={{ minWidth: 260, flex: '0 0 auto' }}>
-              <div className="flex items-center">
-                <div className="p-3 bg-orange-100 rounded-lg">
-                  <BarChart3 className="h-6 w-6 text-orange-600" />
+            <div className="property-stat-card">
+              <div className="property-stat-icon property-stat-icon-rented">
+                  <BarChart3 />
                 </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">Rented</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.totalRented}</p>
+                <div className="property-stat-copy">
+                  <p>Rented</p>
+                  <strong>{stats.totalRented}</strong>
                 </div>
-              </div>
             </div>
           </div>
         )}
 
         {/* Price Analysis */}
         {stats && (stats.averageSalePrice || stats.averageRentPrice) && (
-          <div className="flex flex-row flex-wrap items-stretch gap-4" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'stretch' }}>
-            <div className="bg-white rounded-lg shadow-sm border p-6" style={{ flex: '1 1 320px', minWidth: 300 }}>
-              <div className="flex items-center mb-4">
-                <div className="p-3 bg-green-100 rounded-lg">
-                  <DollarSign className="h-6 w-6 text-green-600" />
+          <div className="property-price-grid">
+            <div className="property-price-card">
+              <div className="property-price-heading">
+                <div className="property-stat-icon property-stat-icon-sale">
+                  <DollarSign />
                 </div>
-                <h3 className="ml-3 text-lg font-semibold text-gray-900">Average Sale Price</h3>
+                <h3>Average Sale Price</h3>
               </div>
-              <p className="text-3xl font-bold text-green-600 mb-2">
+              <p className="property-price-value property-price-value-sale">
                 {formatPrice(stats.averageSalePrice)}
               </p>
-              <p className="text-gray-600">Based on {stats.totalForSale} properties for sale</p>
+              <p className="property-price-caption">Based on {stats.totalForSale} properties for sale</p>
             </div>
 
-            <div className="bg-white rounded-lg shadow-sm border p-6" style={{ flex: '1 1 320px', minWidth: 300 }}>
-              <div className="flex items-center mb-4">
-                <div className="p-3 bg-blue-100 rounded-lg">
-                  <Home className="h-6 w-6 text-blue-600" />
+            <div className="property-price-card">
+              <div className="property-price-heading">
+                <div className="property-stat-icon property-stat-icon-rent">
+                  <Home />
                 </div>
-                <h3 className="ml-3 text-lg font-semibold text-gray-900">Average Rent Price</h3>
+                <h3>Average Rent Price</h3>
               </div>
-              <p className="text-3xl font-bold text-blue-600 mb-2">
+              <p className="property-price-value property-price-value-rent">
                 {formatPrice(stats.averageRentPrice)}
               </p>
-              <p className="text-gray-600">Based on {stats.totalForRent} properties for rent</p>
+              <p className="property-price-caption">Based on {stats.totalForRent} properties for rent</p>
             </div>
           </div>
         )}
 
         {/* City Statistics */}
         {stats && stats.cityStatistics && stats.cityStatistics.length > 0 && (
-          <div className="bg-white rounded-lg shadow-sm border p-6">
-            <div className="flex items-center mb-6">
-              <div className="p-3 bg-purple-100 rounded-lg">
-                <MapPin className="h-6 w-6 text-purple-600" />
+          <div className="property-city-panel">
+            <div className="property-section-heading">
+              <div className="property-stat-icon property-stat-icon-city">
+                <MapPin />
               </div>
-              <h3 className="ml-3 text-lg font-semibold text-gray-900">Properties by City</h3>
+              <h3>Properties by City</h3>
             </div>
-            <div className="gap-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+            <div className="property-city-grid">
               {stats.cityStatistics.slice(0, 6).map(([city, count]) => (
-                <div key={city} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg" style={{ minWidth: 220, flex: '0 0 auto' }}>
+                <div key={city} className="property-city-item">
                   <div>
-                    <h4 className="font-medium text-gray-900">{city}</h4>
-                    <p className="text-sm text-gray-600">{count} properties</p>
+                    <h4>{city}</h4>
+                    <p>{count} properties</p>
                   </div>
-                  <div className="p-2 bg-purple-100 rounded-lg">
-                    <Building2 className="h-5 w-5 text-purple-600" />
+                  <div className="property-city-icon">
+                    <Building2 />
                   </div>
                 </div>
               ))}
@@ -229,55 +221,55 @@ const PropertyDashboard: React.FC = () => {
         )}
 
         {/* AI Features Section */}
-        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg shadow-sm p-6">
-          <div className="flex items-center mb-4">
-            <div className="p-3 bg-white/20 rounded-lg">
-              <Brain className="h-6 w-6 text-white" />
+        <div className="property-ai-panel">
+          <div className="property-ai-heading">
+            <div className="property-ai-heading-icon">
+              <Brain />
             </div>
             <div>
-              <h3 className="ml-3 text-xl font-bold text-white">AI-Powered Intelligence</h3>
-              <p className="ml-3 text-blue-100">Advanced analytics and insights</p>
+              <h3>AI-Powered Intelligence</h3>
+              <p>Advanced analytics and insights</p>
             </div>
           </div>
-          <div className="gap-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12, alignItems: 'stretch' }}>
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4">
-              <div className="flex items-center mb-3">
-                <div className="p-2 bg-white/20 rounded-lg">
-                  <Target className="h-5 w-5 text-white" />
+          <div className="property-ai-grid">
+            <div className="property-ai-item">
+              <div className="property-ai-item-heading">
+                <div className="property-ai-item-icon">
+                  <Target />
                 </div>
-                <h4 className="ml-2 font-semibold text-white">Property Analysis</h4>
+                <h4>Property Analysis</h4>
               </div>
-              <p className="text-blue-100 text-sm">AI analyzes each property for market value and recommendations</p>
+              <p>AI analyzes each property for market value and recommendations</p>
             </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4">
-              <div className="flex items-center mb-3">
-                <div className="p-2 bg-white/20 rounded-lg">
-                  <TrendingUp className="h-5 w-5 text-white" />
+            <div className="property-ai-item">
+              <div className="property-ai-item-heading">
+                <div className="property-ai-item-icon">
+                  <TrendingUp />
                 </div>
-                <h4 className="ml-2 font-semibold text-white">Market Insights</h4>
+                <h4>Market Insights</h4>
               </div>
-              <p className="text-blue-100 text-sm">Real-time market analysis and trends for any city</p>
+              <p>Real-time market analysis and trends for any city</p>
             </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4">
-              <div className="flex items-center mb-3">
-                <div className="p-2 bg-white/20 rounded-lg">
-                  <Zap className="h-5 w-5 text-white" />
+            <div className="property-ai-item">
+              <div className="property-ai-item-heading">
+                <div className="property-ai-item-icon">
+                  <Zap />
                 </div>
-                <h4 className="ml-2 font-semibold text-white">Lead Scoring</h4>
+                <h4>Lead Scoring</h4>
               </div>
-              <p className="text-blue-100 text-sm">AI automatically scores leads based on property interest</p>
+              <p>AI automatically scores leads based on property interest</p>
             </div>
           </div>
         </div>
 
         {/* Properties List */}
-        <div className="bg-white rounded-lg shadow-sm border p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">All Properties</h3>
+        <div className="property-list-panel">
+          <div className="property-list-panel-heading">
+            <h3>All Properties</h3>
             { (hasRole('ROLE_MANAGER') || hasRole('ROLE_ADMIN')) && (
               <button
                 onClick={() => navigate('/properties/new')}
-                className="inline-flex items-center px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                className="property-list-add-button"
               >
                 <Plus className="h-4 w-4 mr-2" />
                 Add Property
@@ -286,7 +278,7 @@ const PropertyDashboard: React.FC = () => {
           </div>
           <PropertyList
             onEdit={canManage ? (property) => handleEditProperty(property) : undefined}
-            onDelete={canManage ? async (property) => {
+            onDelete={hasRole('ROLE_ADMIN') ? async (property) => {
               try {
                 await propertyService.deleteProperty(property.id);
                 loadStats();

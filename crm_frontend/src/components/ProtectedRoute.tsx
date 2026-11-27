@@ -5,10 +5,11 @@ import { useAuth } from '../contexts/AuthContext';
 interface ProtectedRouteProps {
   children: React.ReactNode;
   requiredRole?: string;
+  allowedRoles?: string[];
 }
 
-const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requiredRole }) => {
-  const { isAuthenticated, hasRole, isLoading } = useAuth();
+const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requiredRole, allowedRoles }) => {
+  const { isAuthenticated, hasRole, hasAnyRole, isLoading } = useAuth();
 
   if (isLoading) {
     return (
@@ -22,7 +23,9 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requiredRole 
     return <Navigate to="/login" replace />;
   }
 
-  if (requiredRole && !hasRole(requiredRole)) {
+  const canAccess = requiredRole ? hasRole(requiredRole) : allowedRoles ? hasAnyRole(allowedRoles) : true;
+
+  if (!canAccess) {
     return (
       <div className="container">
         <div className="card">

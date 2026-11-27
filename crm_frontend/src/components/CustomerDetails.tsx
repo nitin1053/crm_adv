@@ -110,7 +110,7 @@ const CustomerDetails: React.FC<CustomerDetailsProps> = ({
 
         <div className="d-flex gap-2 justify-content-between mt-4">
           <div className="d-flex gap-2">
-            {hasRole('ROLE_MANAGER') && (
+            {(hasRole('ROLE_MANAGER') || hasRole('ROLE_ADMIN')) && (
               <button
                 className="btn btn-primary d-flex align-items-center gap-2"
                 onClick={() => onEdit(customer)}

@@ -10,6 +10,7 @@ import PropertyDashboard from './components/PropertyDashboard';
 import ProtectedRoute from './components/ProtectedRoute';
 import PropertyForm from './components/PropertyForm';
 import PropertyDetails from './components/PropertyDetails';
+import LeadPipeline from './components/LeadPipeline';
 
 const AppRoutes: React.FC = () => {
   const { isAuthenticated } = useAuth();
@@ -58,7 +59,7 @@ const AppRoutes: React.FC = () => {
           <Route
             path="/properties/new"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['ROLE_MANAGER', 'ROLE_ADMIN']}>
                 <div style={{ minHeight: '100vh', background: '#f9fafb' }}>
                   <div style={{ maxWidth: 960, margin: '0 auto', padding: '24px 16px' }}>
                     <PropertyForm isModal={false} onClose={() => window.history.back()} />
@@ -72,6 +73,14 @@ const AppRoutes: React.FC = () => {
             element={
               <ProtectedRoute>
                 <PropertyDetails />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/pipeline"
+            element={
+              <ProtectedRoute allowedRoles={['ROLE_MANAGER', 'ROLE_ADMIN']}>
+                <LeadPipeline />
               </ProtectedRoute>
             }
           />

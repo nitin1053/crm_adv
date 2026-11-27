@@ -61,12 +61,13 @@ A comprehensive Customer Relationship Management (CRM) system specifically desig
    ```
 
 2. **Configure Database**
-   - Update `application.properties` with your PostgreSQL credentials
    - Ensure PostgreSQL is running
+   - Set `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD` in your shell or local secret manager
+   - Generate a signing key with `export JWT_SECRET="$(openssl rand -base64 64)"`
 
 3. **Configure AI API**
    - Get an OpenAI API key from [OpenAI Platform](https://platform.openai.com/)
-   - Update `ai.api.key` in `application.properties`
+   - Set it as `AI_API_KEY` in your shell or local secret manager (optional if you are not using AI features)
 
 4. **Run the application**
    ```bash
@@ -94,6 +95,35 @@ A comprehensive Customer Relationship Management (CRM) system specifically desig
 
    The frontend will be available at `http://localhost:3000`
 
+### Deploy on Render
+
+The root `render.yaml` defines a Docker-based Spring Boot API and a static React frontend. To deploy:
+
+1. Rotate the database password and AI API key that were previously stored in the tracked backend configuration. Do not reuse those values.
+2. In Render, create a new Blueprint from this repository and select `render.yaml`.
+3. Enter the new database connection values, a newly generated Base64 JWT secret, and AI API key in Render's private environment-variable prompts. Use a JDBC `DATABASE_URL` without embedded username or password. Generate the JWT secret locally with `openssl rand -base64 64`; never commit it.
+4. Back up the existing PostgreSQL database before the first deployment. Hibernate is configured to update the schema at startup.
+5. After deployment, check the API health endpoint at `/api/health`.
+
+The existing PostgreSQL database is used; this Blueprint does not create or migrate a database. Keep all credentials in Render's environment settings, not in Git or chat.
+
+### Seed Demo Properties and CRM Leads
+
+With the backend running, use an existing manager/admin JWT to add 35 synthetic properties and 35 CRM leads to the database. Demo listings include Unsplash photos. Rerunning the script skips records it already created and adds photos to existing demo properties that have none. Demo records use `[DEMO DATA]` listing titles and `example.test` email addresses. This does not create login accounts.
+
+```bash
+cd crm_frontend
+CRM_API_TOKEN='your-manager-or-admin-jwt' npm run seed:demo
+```
+
+Set `CRM_API_URL` if the backend is not at `http://localhost:9090/api`. Bulk demo property creation avoids making one AI-analysis request per seeded property. The script accepts optional counts from 30 to 40:
+
+```bash
+CRM_API_TOKEN='your-manager-or-admin-jwt' npm run seed:demo -- --properties 35 --customers 35
+```
+
+Store tokens in your shell environment or a local, untracked `.env` file; do not commit real credentials.
+
 ## 🔧 Configuration
 
 ### Environment Variables
@@ -116,6 +146,8 @@ ai.api.url=https://api.openai.com/v1/chat/completions
 #### Frontend
 Update the API base URL in `src/services/api.ts` if your backend runs on a different port.
 
+In production, set `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `JWT_SECRET`, `AI_API_KEY`, and `CORS_ALLOWED_ORIGINS` through the deployment platform's private environment settings. The `render.yaml` Blueprint generates `JWT_SECRET` and supplies the frontend/API origin configuration.
+
 ## 📊 API Endpoints
 
 ### Authentication
@@ -129,9 +161,19 @@ Update the API base URL in `src/services/api.ts` if your backend runs on a diffe
 - `PUT /api/customers/{id}` - Update customer
 - `DELETE /api/customers/{id}` - Delete customer
 
+### Lead Pipeline
+Pipeline endpoints require a manager or admin account.
+- `GET /api/pipeline` - Search and page leads; optional `search`, `stage`, and `priority` filters
+- `GET /api/pipeline/stats` - Return stage counts, stage values, open pipeline value, and overdue follow-ups
+- `PATCH /api/pipeline/{customerId}` - Update a lead's stage, priority, next follow-up, expected value, and interested property
+
+Lead stages are `NEW`, `CONTACTED`, `QUALIFIED`, `VIEWING`, `OFFER`, `WON`, and `LOST`. Priorities are `LOW`, `NORMAL`, `HIGH`, and `URGENT`. Existing customers enter the pipeline as `NEW` with `NORMAL` priority. The customer form accepts an optional lead source.
+
 ### Properties
 - `GET /api/properties` - Get paginated properties with filters
 - `POST /api/properties` - Create new property
+- `POST /api/properties/bulk` - Create up to 40 validated properties in one request (manager/admin)
+- `PATCH /api/properties/{id}/image` - Update a property's HTTPS image URL (manager/admin)
 - `GET /api/properties/{id}` - Get property by ID
 - `PUT /api/properties/{id}` - Update property
 - `DELETE /api/properties/{id}` - Delete property
@@ -140,6 +182,14 @@ Update the API base URL in `src/services/api.ts` if your backend runs on a diffe
 - `GET /api/properties/stats` - Get property statistics
 - `POST /api/properties/{id}/analyze` - Analyze property with AI
 - `GET /api/properties/market-analysis` - Get market analysis
+
+### Property Viewings
+All viewing endpoints require a manager or admin account.
+- `GET /api/viewings?propertyId={id}` - List appointments for a property
+- `POST /api/viewings` - Schedule an appointment with a customer
+- `PATCH /api/viewings/{id}` - Update appointment status, customer feedback, or rating
+
+To schedule a viewing, send `propertyId`, `customerId`, a future `scheduledAt` date-time, and optional `notes`. Status updates accept `SCHEDULED`, `CONFIRMED`, `COMPLETED`, `CANCELLED`, or `NO_SHOW`; ratings are optional and range from 1 to 5.
 
 ## 🤖 AI Features
 

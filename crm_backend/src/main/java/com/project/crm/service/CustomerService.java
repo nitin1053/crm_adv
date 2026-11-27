@@ -27,4 +27,12 @@ public interface CustomerService {
 
     List<CustomerDTO> getAllCustomers();   // ✅ New method
 
+    org.springframework.data.domain.Page<CustomerDTO> getPipelineLeads(
+            String search, com.project.crm.model.LeadStage stage,
+            com.project.crm.model.LeadPriority priority, int page, int size);
+
+    com.project.crm.dto.LeadPipelineStatsResponse getPipelineStats();
+
+    CustomerDTO updateLeadPipeline(Long customerId, com.project.crm.dto.LeadPipelineUpdateRequest request);
+
 }

@@ -30,6 +30,17 @@ public class PropertyService {
         return propertyRepository.save(property);
     }
 
+    public List<Property> createProperties(List<Property> properties) {
+        return propertyRepository.saveAll(properties);
+    }
+
+    public Optional<Property> updatePropertyImage(Long id, String imageUrl) {
+        return propertyRepository.findById(id).map(property -> {
+            property.setImageUrl(imageUrl);
+            return propertyRepository.save(property);
+        });
+    }
+
     public Property updateProperty(Long id, Property propertyDetails) {
         Optional<Property> optionalProperty = propertyRepository.findById(id);
         if (optionalProperty.isPresent()) {
@@ -148,4 +159,3 @@ public class PropertyService {
         return aiService.generateMarketAnalysis(city, state);
     }
 }
-
