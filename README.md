@@ -62,12 +62,13 @@ A comprehensive Customer Relationship Management (CRM) system specifically desig
 
 2. **Configure Database**
    - Ensure PostgreSQL is running
-   - Set `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD` in your shell or local secret manager
-   - Generate a signing key with `export JWT_SECRET="$(openssl rand -base64 64)"`
+   - Copy `crm_backend/.env.example` to `crm_backend/.env` and enter your database values
+   - Generate a signing key with `openssl rand -base64 64` and put it in `.env`
+   - `.env` is ignored by Git; never commit it or share its contents
 
 3. **Configure AI API**
    - Get an OpenAI API key from [OpenAI Platform](https://platform.openai.com/)
-   - Set it as `AI_API_KEY` in your shell or local secret manager (optional if you are not using AI features)
+   - Set it as `AI_API_KEY` in `crm_backend/.env` (optional if you are not using AI features)
 
 4. **Run the application**
    ```bash
@@ -99,13 +100,13 @@ A comprehensive Customer Relationship Management (CRM) system specifically desig
 
 The root `render.yaml` defines a Docker-based Spring Boot API and a static React frontend. To deploy:
 
-1. Rotate the database password and AI API key that were previously stored in the tracked backend configuration. Do not reuse those values.
+1. The repository is public and the previous backend configuration contained credentials. Rotate the database password and AI API key before using them in production; do not reuse exposed values.
 2. In Render, create a new Blueprint from this repository and select `render.yaml`.
 3. Enter the new database connection values, a newly generated Base64 JWT secret, and AI API key in Render's private environment-variable prompts. Use a JDBC `DATABASE_URL` without embedded username or password. Generate the JWT secret locally with `openssl rand -base64 64`; never commit it.
 4. Back up the existing PostgreSQL database before the first deployment. Hibernate is configured to update the schema at startup.
 5. After deployment, check the API health endpoint at `/api/health`.
 
-The existing PostgreSQL database is used; this Blueprint does not create or migrate a database. Keep all credentials in Render's environment settings, not in Git or chat.
+The existing PostgreSQL database is used; this Blueprint does not create or migrate a database. `sync: false` values are entered into Render's private environment settings during Blueprint creation; production does not read your local `.env`. Keep all credentials in Render's environment settings, not in Git or chat.
 
 ### Seed Demo Properties and CRM Leads
 
@@ -130,18 +131,15 @@ Store tokens in your shell environment or a local, untracked `.env` file; do not
 
 #### Backend (`application.properties`)
 ```properties
-# Database Configuration
-spring.datasource.url=jdbc:postgresql://localhost:5432/real_estate_crm
-spring.datasource.username=your_username
-spring.datasource.password=your_password
-
-# JWT Configuration
-jwt.secret=your-jwt-secret-key
-
-# AI Configuration
-ai.api.key=your-openai-api-key
-ai.api.url=https://api.openai.com/v1/chat/completions
+spring.datasource.url=${DATABASE_URL}
+spring.datasource.username=${DATABASE_USERNAME}
+spring.datasource.password=${DATABASE_PASSWORD}
+jwt.secret=${JWT_SECRET}
+ai.api.key=${AI_API_KEY:}
+app.cors.allowed-origins=${CORS_ALLOWED_ORIGINS}
 ```
+
+Copy `.env.example` to `.env` for local development. For deployment, configure `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `JWT_SECRET`, `AI_API_KEY`, and `CORS_ALLOWED_ORIGINS` in the hosting provider's private environment-variable settings. A local `.env` file is never uploaded by the Render Blueprint.
 
 #### Frontend
 Update the API base URL in `src/services/api.ts` if your backend runs on a different port.
