@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import ReactDOM from 'react-dom';
 import { propertyService } from '../services/propertyService';
 import { PropertyRequest, PropertyResponse, PropertyType, PropertyStatus } from '../types';
-import { X, DollarSign, MapPin, Bed, Bath, Square, Image, FileText } from 'lucide-react';
+import { X, DollarSign, MapPin, Bed, Square, Image, FileText } from 'lucide-react';
 
 type PropertyFormData = {
   title: string;

@@ -18,9 +18,7 @@ const Dashboard: React.FC = () => {
   const [propertyStats, setPropertyStats] = useState<PropertyStats | null>(null);
   const [propertyQuery, setPropertyQuery] = useState('');
   const navigate = useNavigate();
-  const canManage = hasRole('ROLE_MANAGER') || hasRole('ROLE_ADMIN');
 
-  
   useEffect(() => {
     const loadDashboardData = async () => {
       try {
