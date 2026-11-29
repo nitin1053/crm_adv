@@ -26,7 +26,6 @@ services:
   - type: web
     name: crm-adv-frontend-nitin1053
     runtime: static
-    plan: free
     rootDir: crm_frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: ./build
