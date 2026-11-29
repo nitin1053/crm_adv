@@ -5,12 +5,14 @@ import { Plus, Edit, Trash2, Eye } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import CustomerForm from './CustomerForm';
 import CustomerDetails from './CustomerDetails';
+import { useSearchParams } from 'react-router-dom';
 
 const CustomerList: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [customers, setCustomers] = useState<PaginatedResponse<CustomerResponse> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>('');
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(searchParams.get('new') === 'true');
   const [editingCustomer, setEditingCustomer] = useState<CustomerResponse | null>(null);
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerResponse | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
@@ -59,6 +61,11 @@ const CustomerList: React.FC = () => {
   const handleFormClose = () => {
     setShowForm(false);
     setEditingCustomer(null);
+    if (searchParams.has('new')) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('new');
+      setSearchParams(nextParams, { replace: true });
+    }
     loadCustomers();
   };
 
@@ -103,7 +110,7 @@ const CustomerList: React.FC = () => {
     <div className="container">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h1>Customers</h1>
-        {hasRole('ROLE_MANAGER') && (
+        {(hasRole('ROLE_MANAGER') || hasRole('ROLE_ADMIN')) && (
           <button
             className="btn btn-primary d-flex align-items-center gap-2"
             onClick={() => setShowForm(true)}
@@ -157,7 +164,7 @@ const CustomerList: React.FC = () => {
                         >
                           <Eye size={16} />
                         </button>
-                        {hasRole('ROLE_MANAGER') && (
+                        {(hasRole('ROLE_MANAGER') || hasRole('ROLE_ADMIN')) && (
                           <button
                             className="btn btn-primary"
                             onClick={() => handleEdit(customer)}

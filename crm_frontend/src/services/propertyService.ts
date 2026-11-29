@@ -1,5 +1,11 @@
 import axios from 'axios';
-import { PropertyRequest, PropertyResponse, PropertyFilters, PropertyStats } from '../types';
+import {
+  PropertyRequest,
+  PropertyFilters,
+  PropertyViewingRequest,
+  PropertyViewingResponse,
+  PropertyViewingUpdateRequest,
+} from '../types';
 import { config } from '../config/environment';
 
 const api = axios.create({
@@ -98,6 +104,23 @@ export const propertyService = {
   getAllProperties: async () => {
     const response = await api.get('/properties?size=1000');
     return response.data.content;
+  },
+
+  getViewings: async (propertyId: number): Promise<PropertyViewingResponse[]> => {
+    const response = await api.get('/viewings', { params: { propertyId } });
+    return response.data;
+  },
+
+  scheduleViewing: async (viewing: PropertyViewingRequest): Promise<PropertyViewingResponse> => {
+    const response = await api.post('/viewings', viewing);
+    return response.data;
+  },
+
+  updateViewing: async (
+    id: number,
+    viewing: PropertyViewingUpdateRequest
+  ): Promise<PropertyViewingResponse> => {
+    const response = await api.patch(`/viewings/${id}`, viewing);
+    return response.data;
   }
 };
-

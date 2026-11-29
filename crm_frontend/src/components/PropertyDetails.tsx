@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { propertyService } from '../services/propertyService';
 import { PropertyResponse, PropertyStatus } from '../types';
 import { ArrowLeft, MapPin, Bed, Bath, Square, DollarSign, Home, Image, FileText, Brain } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import PropertyViewings from './PropertyViewings';
 
 const formatPrice = (price: number | string | undefined) => {
   if (price === undefined || price === null) return 'N/A';
@@ -45,6 +47,7 @@ const getStatusColor = (status?: PropertyStatus) => {
 const PropertyDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { hasRole } = useAuth();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [property, setProperty] = useState<PropertyResponse | null>(null);
@@ -200,6 +203,9 @@ const PropertyDetails: React.FC = () => {
           </div>
         </div>
       </div>
+      {(hasRole('ROLE_MANAGER') || hasRole('ROLE_ADMIN')) && (
+        <PropertyViewings propertyId={property.id} />
+      )}
     </div>
   );
 };

@@ -12,7 +12,6 @@ export interface LoginRequest {
 export interface SignupRequest {
   username: string;
   password: string;
-  role: 'ROLE_ADMIN' | 'ROLE_MANAGER' | 'ROLE_CUSTOMER';
 }
 
 export interface JwtResponse {
@@ -30,6 +29,13 @@ export interface Customer {
   phone?: string;
   company?: string;
   notes?: string;
+  leadStage?: LeadStage;
+  leadPriority?: LeadPriority;
+  nextFollowUpAt?: string | null;
+  estimatedValue?: number | string | null;
+  leadSource?: string | null;
+  interestedPropertyId?: number | null;
+  interestedPropertyTitle?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -41,6 +47,7 @@ export interface CustomerRequest {
   phone?: string;
   company?: string;
   notes?: string;
+  leadSource?: string;
 }
 
 export interface CustomerResponse {
@@ -51,8 +58,49 @@ export interface CustomerResponse {
   phone?: string;
   company?: string;
   notes?: string;
+  leadStage?: LeadStage;
+  leadPriority?: LeadPriority;
+  nextFollowUpAt?: string | null;
+  estimatedValue?: number | string | null;
+  leadSource?: string | null;
+  interestedPropertyId?: number | null;
+  interestedPropertyTitle?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export enum LeadStage {
+  NEW = 'NEW',
+  CONTACTED = 'CONTACTED',
+  QUALIFIED = 'QUALIFIED',
+  VIEWING = 'VIEWING',
+  OFFER = 'OFFER',
+  WON = 'WON',
+  LOST = 'LOST'
+}
+
+export enum LeadPriority {
+  LOW = 'LOW',
+  NORMAL = 'NORMAL',
+  HIGH = 'HIGH',
+  URGENT = 'URGENT'
+}
+
+export interface LeadPipelineUpdateRequest {
+  stage: LeadStage;
+  priority: LeadPriority;
+  nextFollowUpAt: string | null;
+  estimatedValue: number | null;
+  interestedPropertyId: number | null;
+}
+
+export interface LeadPipelineStats {
+  totalLeads: number;
+  overdueFollowUps: number;
+  conversionRate: number | string;
+  openPipelineValue: number | string;
+  stageCounts: Partial<Record<LeadStage, number>>;
+  stageValues: Partial<Record<LeadStage, number | string>>;
 }
 
 export interface PaginatedResponse<T> {

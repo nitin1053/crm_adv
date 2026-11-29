@@ -41,8 +41,9 @@ public class UserService {
             throw new RuntimeException("Username already exists");
         }
 
-        // pick requested role OR default ROLE_CUSTOMER
-        Role roleEnum = request.getRole() != null ? request.getRole() : Role.ROLE_CUSTOMER;
+        // Public registration must never be able to create an elevated account.
+        // Admin and manager accounts should be provisioned through a protected workflow.
+        Role roleEnum = Role.ROLE_CUSTOMER;
 
         // find role entity in DB
         RoleEntity roleEntity = roleRepository.findByName(roleEnum)

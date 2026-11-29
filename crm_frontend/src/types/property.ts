@@ -22,6 +22,45 @@ export enum PropertyStatus {
   COMING_SOON = 'COMING_SOON'
 }
 
+export enum ViewingStatus {
+  SCHEDULED = 'SCHEDULED',
+  CONFIRMED = 'CONFIRMED',
+  COMPLETED = 'COMPLETED',
+  CANCELLED = 'CANCELLED',
+  NO_SHOW = 'NO_SHOW'
+}
+
+export interface PropertyViewingRequest {
+  propertyId: number;
+  customerId: number;
+  scheduledAt: string;
+  notes?: string;
+}
+
+export interface PropertyViewingUpdateRequest {
+  status: ViewingStatus;
+  feedback: string | null;
+  rating: number | null;
+}
+
+export interface PropertyViewingResponse {
+  id: number;
+  propertyId: number;
+  propertyTitle: string;
+  propertyAddress: string;
+  customerId: number;
+  customerName: string;
+  customerEmail: string;
+  scheduledAt: string;
+  completedAt?: string;
+  notes?: string;
+  feedback?: string;
+  rating?: number;
+  status: ViewingStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface PropertyRequest {
   title: string;
   description: string;
@@ -105,4 +144,3 @@ export interface ApiError {
     message: string;
   }>;
 }
-

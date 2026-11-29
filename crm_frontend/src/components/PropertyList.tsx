@@ -243,61 +243,72 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
   }
 
   return (
-    <div className="space-y-6">
+    <div className="property-list">
+      <div className="property-list-heading">
+        <div>
+          <p className="property-eyebrow">Inventory</p>
+          <h2>Properties</h2>
+          <p className="property-list-subtitle">Browse, compare, and manage your real estate portfolio.</p>
+        </div>
+        <div className="property-result-count">
+          <strong>{favoritesOnly ? displayedProperties.length : totalElements}</strong>
+          <span>{favoritesOnly ? 'saved on this page' : 'total listings'}</span>
+        </div>
+      </div>
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">Properties</h2>
         
         {/* Search and Filter Controls */}
-        <div className="mb-6 space-y-4">
-          <div className="flex gap-4">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+        <div className="property-toolbar">
+          <div className="property-search-row">
+            <div className="property-search-input">
+              <Search size={18} />
               <input
                 type="text"
                 placeholder="Search properties..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="property-input"
               />
             </div>
             <button
               onClick={handleSearch}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="property-button property-button-primary"
             >
               Search
             </button>
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
+              className={`property-button property-button-secondary ${showFilters ? 'is-active' : ''}`}
             >
               <Filter size={16} />
               Filters
             </button>
             <button
               onClick={handleClearFilters}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              className="property-button property-button-ghost"
             >
               Clear
             </button>
             <button
               onClick={() => setFavoritesOnly(v => !v)}
-              className={`px-4 py-2 border rounded-lg transition-colors ${favoritesOnly ? 'bg-yellow-100 border-yellow-300' : 'border-gray-300 hover:bg-gray-50'}`}
+              className={`property-button property-button-ghost ${favoritesOnly ? 'is-favorite-filter' : ''}`}
               aria-pressed={favoritesOnly}
             >
-              {favoritesOnly ? 'Showing Favorites' : 'Favorites Only'}
+              <Heart size={16} />
+              {favoritesOnly ? 'Saved only' : 'Favorites'}
             </button>
           </div>
 
           {/* Advanced Filters */}
           {showFilters && (
-            <div className="bg-gray-50 p-4 rounded-lg grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="property-filter-panel">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Property Type</label>
                 <select
                   value={filters.propertyType || ''}
                   onChange={(e) => handleFilterChange('propertyType', e.target.value ? (e.target.value as PropertyType) : undefined)}
-                  className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="property-input"
                 >
                   <option value="">All Types</option>
                   {Object.values(PropertyType)
@@ -313,7 +324,7 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
                 <select
                   value={filters.status || ''}
                   onChange={(e) => handleFilterChange('status', e.target.value ? (e.target.value as PropertyStatus) : undefined)}
-                  className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="property-input"
                 >
                   <option value="">All Status</option>
                   {Object.values(PropertyStatus)
@@ -331,7 +342,7 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
                   placeholder="Min Price"
                   value={filters.minPrice || ''}
                   onChange={(e) => handleFilterChange('minPrice', e.target.value ? Number(e.target.value) : undefined)}
-                  className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="property-input"
                 />
               </div>
 
@@ -342,7 +353,7 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
                   placeholder="Max Price"
                   value={filters.maxPrice || ''}
                   onChange={(e) => handleFilterChange('maxPrice', e.target.value ? Number(e.target.value) : undefined)}
-                  className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="property-input"
                 />
               </div>
 
@@ -354,7 +365,7 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
                   placeholder="Min Bedrooms"
                   value={filters.minBedrooms || ''}
                   onChange={(e) => handleFilterChange('minBedrooms', e.target.value ? Number(e.target.value) : undefined)}
-                  className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="property-input"
                 />
               </div>
 
@@ -367,7 +378,7 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
                   placeholder="Min Bathrooms"
                   value={filters.minBathrooms || ''}
                   onChange={(e) => handleFilterChange('minBathrooms', e.target.value ? Number(e.target.value) : undefined)}
-                  className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="property-input"
                 />
               </div>
 
@@ -378,7 +389,7 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
                   placeholder="City"
                   value={filters.city || ''}
                   onChange={(e) => handleFilterChange('city', e.target.value || undefined)}
-                  className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="property-input"
                 />
               </div>
 
@@ -389,7 +400,7 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
                   placeholder="State"
                   value={filters.state || ''}
                   onChange={(e) => handleFilterChange('state', e.target.value || undefined)}
-                  className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="property-input"
                 />
               </div>
             </div>
@@ -397,42 +408,42 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
         </div>
 
         {/* Results Summary */}
-        <div className="mb-4 text-sm text-gray-600">
+        <div className="property-results-meta">
           Showing {favoritesOnly ? displayedProperties.length : properties.length} of {totalElements} properties
         </div>
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4 flex items-center justify-between">
+        <div className="property-error">
           <span>{error}</span>
           <button onClick={loadProperties} className="ml-4 px-3 py-1 text-sm bg-red-100 text-red-800 rounded hover:bg-red-200">Retry</button>
         </div>
       )}
 
       {/* Properties Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div className="property-grid">
         {displayedProperties.map((property) => (
-          <div key={property.id} className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+          <article key={property.id} className="property-card">
             {/* Property Image */}
             <div
-              className="relative h-48 bg-gray-200 cursor-pointer"
+              className="property-card-image"
               onClick={() => (onView ? onView(property) : navigate(`/properties/${property.id}`))}
             >
               {property.imageUrl ? (
                 <img
                   src={property.imageUrl}
                   alt={property.title || "Property image"}
-                  className="w-full h-full object-cover"
+                  className="property-card-image-content"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-gray-400">
+                <div className="property-image-placeholder">
                   <Square size={48} />
                 </div>
               )}
               
               {/* Status Badge */}
               <div className="absolute top-2 left-2">
-                <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(property.status)}`}>
+                <span className={`property-status ${getStatusColor(property.status)}`}>
                   {formatStatus(property.status)}
                 </span>
               </div>
@@ -440,7 +451,7 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
               {/* AI Lead Score */}
               {property.aiLeadScore && property.aiLeadScore >= 70 && (
                 <div className="absolute top-2 right-2">
-                  <span className="px-2 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-800 flex items-center gap-1">
+                  <span className="property-ai-badge">
                     <Brain size={12} />
                     {property.aiLeadScore}
                   </span>
@@ -451,7 +462,7 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
               <button
                 onClick={(e) => { e.stopPropagation(); toggleFavorite(property.id); }}
                 aria-label="Toggle favorite"
-                className="absolute bottom-2 right-2 p-1 rounded-full bg-white/80 hover:bg-white shadow"
+                className={`property-favorite ${favoriteIds.includes(property.id) ? 'is-saved' : ''}`}
                 title="Favorite"
               >
                 <Heart size={16} className={favoriteIds.includes(property.id) ? 'text-red-600' : 'text-gray-300'} />
@@ -459,21 +470,21 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
             </div>
 
             {/* Property Details */}
-            <div className="p-4">
+            <div className="property-card-body">
               <h3
-                className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2 cursor-pointer"
+                className="property-card-title"
                 onClick={() => (onView ? onView(property) : navigate(`/properties/${property.id}`))}
               >
                 {property.title}
               </h3>
               
-              <div className="flex items-center text-gray-600 mb-2">
+              <div className="property-card-location">
                 <MapPin size={14} className="mr-1" />
-                <span className="text-sm">{property.city}, {property.state}</span>
+                <span>{property.city}, {property.state}</span>
               </div>
 
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center text-gray-600 text-sm">
+              <div className="property-card-facts">
+                <div>
                   <Bed size={14} className="mr-1" />
                   <span className="mr-3">{property.bedrooms}</span>
                   <Bath size={14} className="mr-1" />
@@ -483,29 +494,29 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
                 </div>
               </div>
 
-              <div className="flex items-center justify-between">
-                <div className="text-xl font-bold text-gray-900">
+              <div className="property-card-price-row">
+                <div className="property-card-price">
                   {formatPrice(property.price)}
                 </div>
-                <div className="text-sm text-gray-500">
+                <div className="property-card-type">
                   {formatPropertyType(property.propertyType)}
                 </div>
               </div>
 
               {/* AI Insights */}
               {property.aiEstimatedValue && (
-                <div className="mt-3 p-2 bg-blue-50 rounded text-sm">
-                  <div className="font-medium text-blue-900">AI Estimated Value:</div>
-                  <div className="text-blue-700">{formatPrice(property.aiEstimatedValue)}</div>
+                <div className="property-ai-value">
+                  <div>AI estimated value</div>
+                  <strong>{formatPrice(property.aiEstimatedValue)}</strong>
                 </div>
               )}
 
               {/* Action Buttons */}
-              <div className="mt-4 flex gap-2">
+              <div className="property-card-actions">
                 <button
                   onClick={() => (onView ? onView(property) : navigate(`/properties/${property.id}`))}
                   aria-label="View property"
-                  className="flex-1 px-3 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors flex items-center justify-center gap-1"
+                  className="property-button property-button-primary property-view-button"
                 >
                   <Eye size={14} />
                   View
@@ -514,7 +525,7 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
                   onClick={() => onEdit?.(property)}
                   aria-label="Edit property"
                   title="Edit"
-                  className="px-3 py-2 border border-gray-300 text-gray-700 text-sm rounded hover:bg-gray-50 transition-colors"
+                  className="property-icon-button"
                 >
                   <Edit size={14} />
                 </button>
@@ -532,24 +543,24 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
                   }}
                   aria-label="Delete property"
                   title="Delete"
-                  className="px-3 py-2 border border-red-300 text-red-700 text-sm rounded hover:bg-red-50 transition-colors"
+                  className="property-icon-button property-delete-button"
                 >
                   <Trash2 size={14} />
                 </button>
               </div>
             </div>
-          </div>
+          </article>
         ))}
       </div>
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="mt-8 flex justify-center">
-          <div className="flex gap-2">
+        <div className="property-pagination">
+          <div className="property-pagination-controls">
             <button
               onClick={() => handlePageChange((filters.page || 0) - 1)}
               disabled={(filters.page || 0) === 0}
-              className="px-3 py-2 border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="property-page-button"
             >
               Previous
             </button>
@@ -557,7 +568,7 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
             {getPageNumbers().map((item, idx) => {
               if (item === '...') {
                 return (
-                  <span key={`ellipsis-${idx}`} className="px-3 py-2 text-gray-500">…</span>
+                  <span key={`ellipsis-${idx}`} className="property-page-ellipsis">...</span>
                 );
               }
               const page = item as number;
@@ -565,7 +576,7 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
                 <button
                   key={page}
                   onClick={() => handlePageChange(page)}
-                  className={`px-3 py-2 border rounded ${
+                  className={`property-page-button ${
                     (filters.page || 0) === page
                       ? 'bg-blue-600 text-white border-blue-600'
                       : 'border-gray-300 hover:bg-gray-50'
@@ -579,7 +590,7 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
             <button
               onClick={() => handlePageChange((filters.page || 0) + 1)}
               disabled={(filters.page || 0) >= totalPages - 1}
-              className="px-3 py-2 border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="property-page-button"
             >
               Next
             </button>
@@ -588,7 +599,7 @@ const PropertyList: React.FC<PropertyListProps> = ({ onView, onEdit, onDelete })
       )}
 
       {displayedProperties.length === 0 && !loading && (
-        <div className="text-center py-12">
+        <div className="property-empty-state">
           <Square size={48} className="mx-auto text-gray-400 mb-4" />
           <h3 className="text-lg font-medium text-gray-900 mb-2">No properties found</h3>
           <p className="text-gray-500">Try adjusting your search or filter criteria.</p>

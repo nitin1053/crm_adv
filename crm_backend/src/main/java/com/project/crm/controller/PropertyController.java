@@ -6,6 +6,7 @@ import com.project.crm.model.PropertyStatus;
 import com.project.crm.service.PropertyService;
 import com.project.crm.dto.PropertyRequest;
 import com.project.crm.dto.PropertyResponse;
+import com.project.crm.dto.PropertyImageRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
@@ -13,12 +14,14 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
+import org.springframework.validation.annotation.Validated;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:5173"})
+@Validated
 @RequestMapping("/api/properties")
 public class PropertyController {
 
@@ -82,6 +85,29 @@ public class PropertyController {
         Property property = convertToEntity(request);
         Property createdProperty = propertyService.createProperty(property);
         return ResponseEntity.ok(convertToResponse(createdProperty));
+    }
+
+    @PostMapping("/bulk")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER')")
+    public ResponseEntity<List<PropertyResponse>> createProperties(
+            @RequestBody @Size(min = 1, max = 40) List<@Valid PropertyRequest> requests) {
+        List<Property> properties = requests.stream()
+                .map(this::convertToEntity)
+                .toList();
+        List<PropertyResponse> response = propertyService.createProperties(properties).stream()
+                .map(this::convertToResponse)
+                .toList();
+        return ResponseEntity.status(201).body(response);
+    }
+
+    @PatchMapping("/{id}/image")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER')")
+    public ResponseEntity<PropertyResponse> updatePropertyImage(
+            @PathVariable Long id,
+            @Valid @RequestBody PropertyImageRequest request) {
+        return propertyService.updatePropertyImage(id, request.getImageUrl())
+                .map(property -> ResponseEntity.ok(convertToResponse(property)))
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PutMapping("/{id}")
@@ -196,4 +222,3 @@ public class PropertyController {
         return response;
     }
 }
-
